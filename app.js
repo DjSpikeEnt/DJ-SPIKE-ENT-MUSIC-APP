@@ -7,7 +7,12 @@ const audio = document.getElementById('audio');
 const playButton = document.getElementById('playButton');
 const status = document.getElementById('trackStatus');
 const message = document.getElementById('playerMessage');
-let tracks = []; // Add public media URLs here only after R2 public delivery is configured.
+let tracks = [
+  {
+    title: "Alma Rota - Dalvin La Melodia X El Blachy - DJ Yulios",
+    url: "https://djspikeent-media-api.djdanyspike.workers.dev/media/music/Alma%20Rota%20-%20Dalvin%20La%20Melodia%20X%20El%20Blachy%20-%20DJ%20Yulios%20-%20Bachata%20Guitar%20Aca%20Starter%20%26%20Outro%20-%20138BPM.mp3"
+  }
+];
 let current = 0;
 let shuffle = false;
 
