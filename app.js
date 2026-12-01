@@ -53,6 +53,33 @@ function loadTrack(index) {
   status.textContent = 'DJ SPIKE ENT mix';
   audio.play().then(()=>playButton.textContent='Ⅱ').catch(()=>{message.textContent='Tap play to start listening';});
 }
+    const likeButton = document.createElement('button');
+    likeButton.className = 'like-button';
+    likeButton.textContent = '♡';
+    likeButton.type = 'button';
+
+    likeButton.addEventListener('click', () => {
+      const favorites = JSON.parse(localStorage.getItem('djSpikeFavorites') || '[]');
+      const trackIndex = favorites.indexOf(track.url);
+
+      if (trackIndex === -1) {
+        favorites.push(track.url);
+        likeButton.textContent = '❤️';
+        likeButton.classList.add('liked');
+      } else {
+        favorites.splice(trackIndex, 1);
+        likeButton.textContent = '♡';
+        likeButton.classList.remove('liked');
+      }
+
+      localStorage.setItem('djSpikeFavorites', JSON.stringify(favorites));
+    });
+
+    const savedFavorites = JSON.parse(localStorage.getItem('djSpikeFavorites') || '[]');
+    if (savedFavorites.includes(track.url)) {
+      likeButton.textContent = '❤️';
+      likeButton.classList.add('liked');
+    }
 playButton.addEventListener('click',()=>{
   if (!tracks.length) { message.textContent='Your mixes will appear here after storage is connected'; return; }
   if (audio.paused) audio.play(); else audio.pause();
