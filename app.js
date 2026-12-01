@@ -17,31 +17,64 @@ let current = 0;
 let shuffle = false;
 const musicGrid = document.getElementById('musicGrid');
 
+
 function renderTracks() {
   musicGrid.innerHTML = '';
 
   tracks.forEach((track, index) => {
     const card = document.createElement('article');
     card.className = 'empty-card';
+
     const cover = document.createElement('iframe');
     cover.src = 'https://djspikeent-media-api.djdanyspike.workers.dev/media/artwork/Photo.pdf';
     cover.title = 'DJ SPIKE ENT artwork';
     cover.className = 'mix-cover';
     cover.loading = 'lazy';
+
     const title = document.createElement('h3');
     title.textContent = track.title;
+
+    const likeButton = document.createElement('button');
+    likeButton.className = 'like-button';
+    likeButton.type = 'button';
+
+    const favorites = JSON.parse(localStorage.getItem('djSpikeFavorites') || '[]');
+
+    if (favorites.includes(track.url)) {
+      likeButton.textContent = '❤️';
+      likeButton.classList.add('liked');
+    } else {
+      likeButton.textContent = '♡';
+    }
+
+    likeButton.addEventListener('click', () => {
+      const saved = JSON.parse(localStorage.getItem('djSpikeFavorites') || '[]');
+      const trackIndex = saved.indexOf(track.url);
+
+      if (trackIndex === -1) {
+        saved.push(track.url);
+        likeButton.textContent = '❤️';
+        likeButton.classList.add('liked');
+      } else {
+        saved.splice(trackIndex, 1);
+        likeButton.textContent = '♡';
+        likeButton.classList.remove('liked');
+      }
+
+      localStorage.setItem('djSpikeFavorites', JSON.stringify(saved));
+    });
 
     const button = document.createElement('button');
     button.className = 'play-button';
     button.textContent = '▶ Play Mix';
     button.type = 'button';
-
     button.addEventListener('click', () => loadTrack(index));
 
-    card.append(cover, title, button);
+    card.append(cover, title, likeButton, button);
     musicGrid.appendChild(card);
   });
 }
+
 
 renderTracks();
 
