@@ -23,7 +23,11 @@ function renderTracks() {
   tracks.forEach((track, index) => {
     const card = document.createElement('article');
     card.className = 'empty-card';
-
+    const cover = document.createElement('iframe');
+    cover.src = 'https://djspikeent-media-api.djdanyspike.workers.dev/media/artwork/Photo.pdf';
+    cover.title = 'DJ SPIKE ENT artwork';
+    cover.className = 'mix-cover';
+    cover.loading = 'lazy';
     const title = document.createElement('h3');
     title.textContent = track.title;
 
