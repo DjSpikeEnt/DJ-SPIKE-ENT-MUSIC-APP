@@ -1,0 +1,33 @@
+const nav = document.getElementById('nav');
+document.getElementById('menuButton').addEventListener('click',()=>nav.classList.toggle('open'));
+nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
+document.getElementById('year').textContent = new Date().getFullYear();
+
+const audio = document.getElementById('audio');
+const playButton = document.getElementById('playButton');
+const status = document.getElementById('trackStatus');
+const message = document.getElementById('playerMessage');
+let tracks = []; // Add public media URLs here only after R2 public delivery is configured.
+let current = 0;
+let shuffle = false;
+
+function loadTrack(index) {
+  if (!tracks.length) { message.textContent = 'Music library coming soon'; status.textContent = 'No tracks added yet'; return; }
+  current = (index + tracks.length) % tracks.length;
+  audio.src = tracks[current].url;
+  document.getElementById('trackTitle').textContent = tracks[current].title;
+  status.textContent = 'DJ SPIKE ENT mix';
+  audio.play().then(()=>playButton.textContent='Ⅱ').catch(()=>{message.textContent='Tap play to start listening';});
+}
+playButton.addEventListener('click',()=>{
+  if (!tracks.length) { message.textContent='Your mixes will appear here after storage is connected'; return; }
+  if (audio.paused) audio.play(); else audio.pause();
+});
+audio.addEventListener('play',()=>{playButton.textContent='Ⅱ';message.textContent='Now playing';});
+audio.addEventListener('pause',()=>{playButton.textContent='▶';});
+audio.addEventListener('ended',()=>nextTrack());
+function nextTrack(){if(!tracks.length)return;loadTrack(shuffle?Math.floor(Math.random()*tracks.length):current+1);}
+document.getElementById('nextButton').addEventListener('click',nextTrack);
+document.getElementById('prevButton').addEventListener('click',()=>{if(!tracks.length)return;loadTrack(current-1);});
+document.getElementById('shuffleButton').addEventListener('click',e=>{shuffle=!shuffle;e.currentTarget.classList.toggle('active',shuffle);});
+if ('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));

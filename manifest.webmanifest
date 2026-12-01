@@ -1,0 +1,10 @@
+{
+  "name": "DJ SPIKE ENT Music",
+  "short_name": "DJ SPIKE",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090909",
+  "theme_color": "#090909",
+  "description": "DJ SPIKE ENT music, mixes and event memories.",
+  "icons": []
+}
