@@ -15,6 +15,31 @@ let tracks = [
 ];
 let current = 0;
 let shuffle = false;
+const musicGrid = document.getElementById('musicGrid');
+
+function renderTracks() {
+  musicGrid.innerHTML = '';
+
+  tracks.forEach((track, index) => {
+    const card = document.createElement('article');
+    card.className = 'empty-card';
+
+    const title = document.createElement('h3');
+    title.textContent = track.title;
+
+    const button = document.createElement('button');
+    button.className = 'play-button';
+    button.textContent = '▶ Play Mix';
+    button.type = 'button';
+
+    button.addEventListener('click', () => loadTrack(index));
+
+    card.append(title, button);
+    musicGrid.appendChild(card);
+  });
+}
+
+renderTracks();
 
 function loadTrack(index) {
   if (!tracks.length) { message.textContent = 'Music library coming soon'; status.textContent = 'No tracks added yet'; return; }
