@@ -38,7 +38,7 @@ function renderTracks() {
 
     button.addEventListener('click', () => loadTrack(index));
 
-    card.append(title, button);
+    card.append(cover, title, button);
     musicGrid.appendChild(card);
   });
 }
