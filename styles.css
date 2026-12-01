@@ -1,10 +1,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Montserrat:wght@400;500;600;700;800&display=swap');
-:
 :root {
   --bg: #090909;
-  --panel: #171113;
+  --panel: #171313;
   --gold: #D8AD55;
-  --red: #D71935;
+  --red: #8F1828;
   --text: #FFFFFF;
   --muted: #B8ADB0;
 }
