@@ -641,38 +641,37 @@ footer > p {
   }
 }
 
-
-/* DJ SPIKE LOGO — FIXED VINYL CENTER */
+/* DJ SPIKE LOGO — SMALL RECORD CENTER */
 .disc-label {
-  width: 38% !important;
-  height: 38% !important;
+  width: 18% !important;
+  height: 18% !important;
   min-width: 0 !important;
   aspect-ratio: 1 / 1;
-  padding: 4px !important;
+  padding: 2px !important;
   box-sizing: border-box;
-  display: block !important;
-  position: relative;
+  display: grid !important;
+  place-items: center !important;
+  position: relative !important;
   overflow: hidden !important;
-  flex: none !important;
   border-radius: 50%;
   background: #080808 !important;
   border: 2px solid var(--red);
-  box-shadow: 0 0 12px rgba(213, 31, 56, 0.45);
+  box-shadow: 0 0 10px rgba(213, 31, 56, 0.4);
 }
 
 .disc-label img {
-  position: absolute;
-  inset: 0;
-  display: block;
+  position: static !important;
+  display: block !important;
   width: 100% !important;
   height: 100% !important;
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  border-radius: 50%;
+  object-fit: contain !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
 }
 
 .disc-label b,
 .disc-label small {
   display: none !important;
 }
+
+
