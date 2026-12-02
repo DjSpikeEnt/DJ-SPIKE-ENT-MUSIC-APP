@@ -20,22 +20,18 @@ const message = document.getElementById('playerMessage');
 const musicGrid = document.getElementById('musicGrid');
 const trackTitle = document.getElementById('trackTitle');
 
-const BACHATA_API =
-  'https://djspikeent-media-api.djdanyspike.workers.dev/list/bachata';
+const API_BASE = 'https://djspikeent-media-api.djdanyspike.workers.dev';
 
-const BAD_BUNNY_API =
-  'https://djspikeent-media-api.djdanyspike.workers.dev/list/bad-bunny-dtmf';
+const BACHATA_API = API_BASE + '/list/bachata';
+const BAD_BUNNY_API = API_BASE + '/list/bad-bunny-dtmf';
+const DJ_SPIKE_API = API_BASE + '/list/dj-spike-mixes';
 
-const DJ_SPIKE_API =
-  'https://djspikeent-media-api.djdanyspike.workers.dev/list/dj-spike-mixes';
-
-const artworkURL =
-  'https://djspikeent-media-api.djdanyspike.workers.dev/media/artwork/Photo.pdf';
+const artworkURL = API_BASE + '/media/artwork/Photo.pdf';
 
 let tracks = [
   {
     title: 'Alma Rota - Dalvin La Melodia X El Blachy - DJ Yulios',
-    url: 'https://djspikeent-media-api.djdanyspike.workers.dev/media/music/Alma%20Rota%20-%20Dalvin%20La%20Melodia%20X%20El%20Blachy%20-%20DJ%20Yulios%20-%20Bachata%20Guitar%20Aca%20Starter%20%26%20Outro%20-%20138BPM.mp3',
+    url: API_BASE + '/media/music/Alma%20Rota%20-%20Dalvin%20La%20Melodia%20X%20El%20Blachy%20-%20DJ%20Yulios%20-%20Bachata%20Guitar%20Aca%20Starter%20%26%20Outro%20-%20138BPM.mp3',
     category: 'FEATURED'
   }
 ];
@@ -43,7 +39,7 @@ let tracks = [
 let current = 0;
 let shuffle = false;
 
-// APPLE MUSIC STYLE LIST DESIGN
+// APPLE MUSIC STYLE DESIGN
 const listStyle = document.createElement('style');
 
 listStyle.textContent = `
@@ -137,7 +133,7 @@ listStyle.textContent = `
 
 document.head.appendChild(listStyle);
 
-// FAVORITES STORAGE
+// FAVORITES
 function getFavorites() {
   try {
     return JSON.parse(localStorage.getItem('djSpikeFavorites') || '[]');
@@ -159,7 +155,7 @@ function toggleFavorite(track) {
   localStorage.setItem('djSpikeFavorites', JSON.stringify(favorites));
 }
 
-// IPHONE LOCK SCREEN INFORMATION
+// IPHONE LOCK SCREEN
 function updateMediaSession() {
   if (!('mediaSession' in navigator)) return;
 
@@ -188,7 +184,6 @@ function updateMediaSession() {
     audio.paused ? 'paused' : 'playing';
 }
 
-// UPDATE LOCK SCREEN TRACK PROGRESS
 function updatePositionState() {
   if (!('mediaSession' in navigator)) return;
   if (typeof navigator.mediaSession.setPositionState !== 'function') return;
@@ -203,7 +198,7 @@ function updatePositionState() {
   } catch (error) {}
 }
 
-// CATEGORY DISPLAY NAME
+// CATEGORY LABEL
 function categoryLabel(category) {
   if (category === 'BACHATA') return 'BACHATA';
   if (category === 'BAD_BUNNY_DTMF') return 'Bad Bunny - Debí Tirar Más Fotos';
@@ -211,23 +206,14 @@ function categoryLabel(category) {
   return 'DJ SPIKE ENT';
 }
 
-// DISPLAY MUSIC LIBRARY
+// DISPLAY LIBRARY
 function renderTracks() {
   musicGrid.innerHTML = '';
 
   const categories = [
-    {
-      name: 'FEATURED MIXES',
-      key: 'FEATURED'
-    },
-    {
-      name: 'BACHATA',
-      key: 'BACHATA'
-    },
-    {
-      name: 'Bad Bunny - Debí Tirar Más Fotos',
-      key: 'BAD_BUNNY_DTMF'
-    },
+    { name: 'FEATURED MIXES', key: 'FEATURED' },
+    { name: 'BACHATA', key: 'BACHATA' },
+    { name: 'Bad Bunny - Debí Tirar Más Fotos', key: 'BAD_BUNNY_DTMF' },
     {
       name: 'DJ SPIKE MIXES',
       subtitle: 'PRACTICE SESSIONS',
@@ -284,9 +270,8 @@ function renderTracks() {
 
     const count = document.createElement('div');
     count.className = 'music-category-count';
-    count.textContent = category.key === 'DJ_SPIKE_MIXES'
-      ? categoryTracks.length + ' MIXES'
-      : categoryTracks.length + ' SONGS';
+    count.textContent = categoryTracks.length +
+      (category.key === 'DJ_SPIKE_MIXES' ? ' MIXES' : ' SONGS');
 
     musicGrid.appendChild(count);
 
@@ -338,10 +323,7 @@ function renderTracks() {
       play.type = 'button';
       play.textContent = '▶';
       play.setAttribute('aria-label', 'Play song');
-
-      play.addEventListener('click', () => {
-        loadTrack(index);
-      });
+      play.addEventListener('click', () => loadTrack(index));
 
       row.append(number, info, likeButton, play);
       musicGrid.appendChild(row);
@@ -352,7 +334,7 @@ function renderTracks() {
 // LOAD A MUSIC LIBRARY
 async function loadLibrary(api, category, label, extensions) {
   try {
-    const response = await fetch(api);
+    const response = await fetch(api, { cache: 'no-store' });
 
     if (!response.ok) {
       throw new Error(label + ' library unavailable');
@@ -391,29 +373,14 @@ async function loadLibrary(api, category, label, extensions) {
   }
 }
 
-// LOAD ALL MUSIC LIBRARIES
+// LOAD ALL THREE LIBRARIES
 async function loadMusicLibraries() {
   message.textContent = 'Loading your music libraries...';
 
   const results = await Promise.all([
-    loadLibrary(
-      BACHATA_API,
-      'BACHATA',
-      'Bachata',
-      ['mp3']
-    ),
-    loadLibrary(
-      BAD_BUNNY_API,
-      'BAD_BUNNY_DTMF',
-      'Bad Bunny',
-      ['mp3', 'm4a']
-    ),
-    loadLibrary(
-      DJ_SPIKE_API,
-      'DJ_SPIKE_MIXES',
-      'DJ SPIKE MIXES',
-      ['mp3', 'm4a']
-    )
+    loadLibrary(BACHATA_API, 'BACHATA', 'Bachata', ['mp3']),
+    loadLibrary(BAD_BUNNY_API, 'BAD_BUNNY_DTMF', 'Bad Bunny', ['mp3', 'm4a']),
+    loadLibrary(DJ_SPIKE_API, 'DJ_SPIKE_MIXES', 'DJ SPIKE MIXES', ['mp3', 'm4a'])
   ]);
 
   message.textContent =
@@ -422,7 +389,7 @@ async function loadMusicLibraries() {
     results[2] + ' DJ SPIKE mixes loaded';
 }
 
-// LOAD AND PLAY A TRACK
+// LOAD AND PLAY
 function loadTrack(index) {
   if (!tracks.length) {
     message.textContent = 'Your mixes are coming soon';
@@ -446,7 +413,7 @@ function loadTrack(index) {
   });
 }
 
-// MAIN PLAY / PAUSE BUTTON
+// PLAY / PAUSE
 playButton.addEventListener('click', () => {
   if (!tracks.length) {
     message.textContent = 'Your mixes are coming soon';
@@ -484,9 +451,7 @@ audio.addEventListener('pause', () => {
   }
 });
 
-audio.addEventListener('ended', () => {
-  nextTrack();
-});
+audio.addEventListener('ended', nextTrack);
 
 audio.addEventListener('error', () => {
   message.textContent = 'Unable to load this mix';
@@ -516,7 +481,7 @@ function previousTrack() {
   loadTrack(current - 1);
 }
 
-// IPHONE LOCK SCREEN BUTTON ACTIONS
+// IPHONE LOCK SCREEN BUTTONS
 if ('mediaSession' in navigator) {
   try {
     navigator.mediaSession.setActionHandler('play', () => {
