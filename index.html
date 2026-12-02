@@ -17,7 +17,10 @@
     </a>
     <button class="menu-button" id="menuButton" aria-label="Open navigation">☰</button>
     <nav id="nav">
-      <a href="#music">Music</a><a href="#videos">Videos</a><a href="#gallery">Gallery</a><a href="#about">About</a>
+      <a href="#music">Music</a>
+      <a href="#videos">Videos</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#about">About</a>
     </nav>
   </header>
 
@@ -32,36 +35,67 @@
           <a class="button button-outline" href="https://djspikeentnj.netlify.app" target="_blank" rel="noopener">Book an event</a>
         </div>
       </div>
-      <div class="hero-art" aria-label="DJ SPIKE ENT visual">
-        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-        <div class="disc">
-          <div class="disc-label">
-            <img src="./81E9B14D-9AA7-474D-9166-89B443FF33CB.png" alt="DJ SPIKE ENT logo">
-          </div>
+
+      <div class="hero-art" aria-label="DJ SPIKE ENT logo">
+        <div class="hero-logo-wrap">
+          <img
+            class="hero-logo"
+            src="./81E9B14D-9AA7-474D-9166-89B443FF33CB.png"
+            alt="DJ SPIKE ENT logo">
         </div>
         <div class="hero-tag">MIXES • MUSIC • ENERGY</div>
       </div>
     </section>
 
     <section class="section" id="music">
-      <div class="section-heading"><div><p class="eyebrow">LISTEN NOW</p><h2>Music <span>library</span></h2></div><span class="section-note">Your next favorite mix starts here.</span></div>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">LISTEN NOW</p>
+          <h2>Music <span>library</span></h2>
+        </div>
+        <span class="section-note">Your next favorite mix starts here.</span>
+      </div>
       <div class="music-grid" id="musicGrid">
-        <article class="empty-card"><div class="empty-icon">♫</div><h3>Your mixes are coming</h3><p>Connect your Cloudflare R2 media when the secure media link is ready. Add your MP3 files to the <b>music</b> folder.</p></article>
+        <article class="empty-card">
+          <div class="empty-icon">♫</div>
+          <h3>Your mixes are coming</h3>
+          <p>Connect your Cloudflare R2 media when the secure media link is ready. Add your MP3 files to the <b>music</b> folder.</p>
+        </article>
       </div>
     </section>
 
     <section class="section dark-section" id="videos">
-      <div class="section-heading"><div><p class="eyebrow">WATCH THE MOMENTS</p><h2>Videos <span>& clips</span></h2></div></div>
-      <div class="feature-panel"><div class="play-symbol">▶</div><div><h3>DJ SPIKE in action</h3><p>Your event videos and promotional clips will appear here.</p></div></div>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">WATCH THE MOMENTS</p>
+          <h2>Videos <span>& clips</span></h2>
+        </div>
+      </div>
+      <div class="feature-panel">
+        <div class="play-symbol">▶</div>
+        <div>
+          <h3>DJ SPIKE in action</h3>
+          <p>Your event videos and promotional clips will appear here.</p>
+        </div>
+      </div>
     </section>
 
     <section class="section" id="gallery">
-      <div class="section-heading"><div><p class="eyebrow">THE MEMORIES</p><h2>Photo <span>gallery</span></h2></div></div>
-      <div class="gallery-placeholder"><span>✦</span><p>Event photos and highlights will live here.</p></div>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">THE MEMORIES</p>
+          <h2>Photo <span>gallery</span></h2>
+        </div>
+      </div>
+      <div class="gallery-placeholder">
+        <span>✦</span>
+        <p>Event photos and highlights will live here.</p>
+      </div>
     </section>
 
     <section class="section about-section" id="about">
-      <p class="eyebrow">ABOUT THE EXPERIENCE</p><h2>Making <span>memories.</span></h2>
+      <p class="eyebrow">ABOUT THE EXPERIENCE</p>
+      <h2>Making <span>memories.</span></h2>
       <p>From celebrations to nightlife, DJ SPIKE ENT brings the music, atmosphere and energy to your event.</p>
       <a class="button button-gold" href="https://djspikeentnj.netlify.app" target="_blank" rel="noopener">Visit booking website</a>
     </section>
@@ -81,16 +115,29 @@
   </footer>
 
   <aside class="player" id="player">
-    <div class="track-info"><div class="mini-disc">♫</div><div><b id="trackTitle">DJ SPIKE ENT</b><small id="trackStatus">Your music player</small></div></div>
+    <div class="track-info">
+      <div class="player-vinyl" id="playerVinyl" aria-label="DJ SPIKE spinning record">
+        <div class="player-vinyl-label">
+          <img src="./81E9B14D-9AA7-474D-9166-89B443FF33CB.png" alt="DJ SPIKE ENT">
+        </div>
+      </div>
+      <div>
+        <b id="trackTitle">DJ SPIKE ENT</b>
+        <small id="trackStatus">Your music player</small>
+      </div>
+    </div>
+
     <div class="player-controls">
       <button id="prevButton" aria-label="Previous track">|◀</button>
       <button class="play-button" id="playButton" aria-label="Play or pause">▶</button>
       <button id="nextButton" aria-label="Next track">▶|</button>
       <button id="shuffleButton" aria-label="Toggle shuffle" class="subtle-control">⤨</button>
     </div>
+
     <div class="player-message" id="playerMessage">Music library coming soon</div>
     <audio id="audio" preload="none"></audio>
   </aside>
+
   <script src="./app.js"></script>
 </body>
 </html>
