@@ -3,9 +3,7 @@ const nav = document.getElementById('nav');
 const menuButton = document.getElementById('menuButton');
 
 if (menuButton && nav) {
-  menuButton.addEventListener('click', () => {
-    nav.classList.toggle('open');
-  });
+  menuButton.addEventListener('click', () => nav.classList.toggle('open'));
 
   nav.querySelectorAll('a').forEach(link => {
     link.addEventListener('click', () => nav.classList.remove('open'));
@@ -34,7 +32,6 @@ const BACHATA_API = API_BASE + '/list/bachata';
 const BAD_BUNNY_API = API_BASE + '/list/bad-bunny-dtmf';
 const DJ_SPIKE_API = API_BASE + '/list/dj-spike-mixes';
 
-// No PDF artwork is loaded or displayed.
 let tracks = [];
 let current = 0;
 let shuffle = false;
@@ -115,6 +112,22 @@ listStyle.textContent = `
 
   .music-track-like {
     color: #e33b45;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 43px;
+  }
+
+  .music-like-heart {
+    font-size: 21px;
+    line-height: 1;
+  }
+
+  .music-like-count {
+    color: #cccccc;
+    font-size: 11px;
+    font-weight: 700;
   }
 
   .music-track-play {
@@ -125,11 +138,28 @@ listStyle.textContent = `
   .music-track-row.playing .music-track-name {
     color: #e33b45;
   }
+
+  .favorites-heading {
+    margin: 20px 0 8px;
+    padding: 13px 12px;
+    border-left: 3px solid #e33b45;
+    background: rgba(227,59,69,0.10);
+    color: #ffffff;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+
+  .favorites-empty {
+    color: #999999;
+    font-size: 13px;
+    padding: 12px 4px 18px;
+  }
 `;
 
 document.head.appendChild(listStyle);
 
-// FAVORITES
+// FAVORITES STORAGE
 function getFavorites() {
   try {
     return JSON.parse(
@@ -160,10 +190,40 @@ function toggleFavorite(track) {
   }
 }
 
+// LIKE COUNTS
+function getLikeCounts() {
+  try {
+    return JSON.parse(
+      localStorage.getItem('djSpikeLikeCounts') || '{}'
+    );
+  } catch (error) {
+    return {};
+  }
+}
+
+function getLikeCount(track) {
+  const counts = getLikeCounts();
+  return Number(counts[track.url]) || 0;
+}
+
+function incrementLikeCount(track) {
+  const counts = getLikeCounts();
+
+  counts[track.url] = (Number(counts[track.url]) || 0) + 1;
+
+  try {
+    localStorage.setItem(
+      'djSpikeLikeCounts',
+      JSON.stringify(counts)
+    );
+  } catch (error) {
+    console.error('Unable to save like count:', error);
+  }
+}
+
 // VINYL CONTROL
 function setVinylPlaying(isPlaying) {
   if (!playerVinyl) return;
-
   playerVinyl.classList.toggle('is-playing', isPlaying);
 }
 
@@ -231,10 +291,137 @@ function categoryLabel(category) {
   return 'DJ SPIKE ENT';
 }
 
-// DISPLAY MUSIC LIBRARY
+// CREATE A SONG ROW
+function createTrackRow(track, number) {
+  const index = tracks.indexOf(track);
+
+  const row = document.createElement('div');
+  row.className = 'music-track-row';
+
+  if (audio.src && audio.src === track.url && !audio.paused) {
+    row.classList.add('playing');
+  }
+
+  const songNumber = document.createElement('div');
+  songNumber.className = 'music-track-number';
+  songNumber.textContent = number;
+
+  const info = document.createElement('div');
+  info.className = 'music-track-info';
+
+  const title = document.createElement('div');
+  title.className = 'music-track-name';
+  title.textContent = track.title;
+
+  const artist = document.createElement('div');
+  artist.className = 'music-track-artist';
+  artist.textContent =
+    track.category === 'DJ_SPIKE_MIXES'
+      ? 'PRACTICE SESSIONS'
+      : 'DJ SPIKE ENT';
+
+  info.append(title, artist);
+
+  // HEART AND LIKE COUNT
+  const likeButton = document.createElement('button');
+  likeButton.className = 'music-track-like';
+  likeButton.type = 'button';
+  likeButton.setAttribute('aria-label', 'Like and favorite song');
+
+  const heart = document.createElement('span');
+  heart.className = 'music-like-heart';
+
+  const likeCount = document.createElement('span');
+  likeCount.className = 'music-like-count';
+
+  function updateHeartDisplay() {
+    const liked = getFavorites().includes(track.url);
+
+    heart.textContent = liked ? '♥' : '♡';
+    heart.style.color = liked ? '#e33b45' : '#aaaaaa';
+
+    likeCount.textContent = getLikeCount(track);
+    likeButton.setAttribute(
+      'aria-label',
+      getLikeCount(track) + ' likes. ' +
+      (liked ? 'Remove from favorites' : 'Add to favorites')
+    );
+  }
+
+  likeButton.append(heart, likeCount);
+
+  likeButton.addEventListener('click', () => {
+    // Every tap adds one to the count.
+    // Removing a favorite never subtracts a like.
+    incrementLikeCount(track);
+
+    // Add or remove this song from personal favorites.
+    toggleFavorite(track);
+
+    // Refresh both the library and Favorites section.
+    renderTracks();
+  });
+
+  updateHeartDisplay();
+
+  // PLAY BUTTON
+  const play = document.createElement('button');
+  play.className = 'music-track-play';
+  play.type = 'button';
+  play.textContent = '▶';
+  play.setAttribute('aria-label', 'Play song');
+
+  play.addEventListener('click', () => {
+    loadTrack(index);
+  });
+
+  row.append(songNumber, info, likeButton, play);
+
+  return row;
+}
+
+// DISPLAY MUSIC LIBRARY AND FAVORITES
 function renderTracks() {
+  if (!musicGrid) return;
+
   musicGrid.innerHTML = '';
 
+  // MY FAVORITES SECTION
+  const favoritesHeading = document.createElement('h2');
+  favoritesHeading.className = 'favorites-heading';
+  favoritesHeading.textContent = '♥ MY FAVORITES';
+
+  musicGrid.appendChild(favoritesHeading);
+
+  const favorites = getFavorites();
+
+  const favoriteTracks = tracks.filter(track =>
+    favorites.includes(track.url)
+  );
+
+  const favoritesCount = document.createElement('div');
+  favoritesCount.className = 'music-category-count';
+  favoritesCount.textContent =
+    favoriteTracks.length + ' FAVORITE SONGS';
+
+  musicGrid.appendChild(favoritesCount);
+
+  if (favoriteTracks.length) {
+    favoriteTracks.forEach((track, position) => {
+      musicGrid.appendChild(
+        createTrackRow(track, position + 1)
+      );
+    });
+  } else {
+    const empty = document.createElement('div');
+    empty.className = 'favorites-empty';
+    empty.textContent =
+      'Your favorites will appear here when you tap a heart ♥';
+
+    musicGrid.appendChild(empty);
+  }
+
+  // ALL MUSIC CATEGORIES
   const categories = [
     { name: 'BACHATA', key: 'BACHATA' },
     {
@@ -276,72 +463,9 @@ function renderTracks() {
     musicGrid.appendChild(count);
 
     categoryTracks.forEach((track, position) => {
-      const index = tracks.indexOf(track);
-
-      const row = document.createElement('div');
-      row.className = 'music-track-row';
-
-      if (
-        audio.src &&
-        audio.src === track.url &&
-        !audio.paused
-      ) {
-        row.classList.add('playing');
-      }
-
-      const number = document.createElement('div');
-      number.className = 'music-track-number';
-      number.textContent = position + 1;
-
-      const info = document.createElement('div');
-      info.className = 'music-track-info';
-
-      const title = document.createElement('div');
-      title.className = 'music-track-name';
-      title.textContent = track.title;
-
-      const artist = document.createElement('div');
-      artist.className = 'music-track-artist';
-      artist.textContent =
-        category.key === 'DJ_SPIKE_MIXES'
-          ? 'PRACTICE SESSIONS'
-          : 'DJ SPIKE ENT';
-
-      info.append(title, artist);
-
-      const likeButton = document.createElement('button');
-      likeButton.className = 'music-track-like';
-      likeButton.type = 'button';
-      likeButton.setAttribute('aria-label', 'Favorite song');
-
-      function updateFavoriteDisplay() {
-        const liked = getFavorites().includes(track.url);
-
-        likeButton.textContent = liked ? '♥' : '♡';
-        likeButton.style.color = liked
-          ? '#e33b45'
-          : '#aaaaaa';
-      }
-
-      likeButton.addEventListener('click', () => {
-        toggleFavorite(track);
-        updateFavoriteDisplay();
-      });
-
-      updateFavoriteDisplay();
-
-      const play = document.createElement('button');
-      play.className = 'music-track-play';
-      play.type = 'button';
-      play.textContent = '▶';
-      play.setAttribute('aria-label', 'Play song');
-
-      play.addEventListener('click', () => {
-        loadTrack(index);
-      });
-
-      row.append(number, info, likeButton, play);
-      musicGrid.appendChild(row);
+      musicGrid.appendChild(
+        createTrackRow(track, position + 1)
+      );
     });
   });
 }
@@ -365,9 +489,7 @@ async function loadLibrary(api, category, label, extensions) {
 
     return data.tracks
       .filter(track => {
-        const trackUrl = track.url || '';
-        const trackKey = track.key || trackUrl;
-
+        const trackKey = track.key || track.url || '';
         if (!trackKey) return false;
 
         const extension = trackKey
@@ -396,12 +518,7 @@ async function loadMusicLibraries() {
   message.textContent = 'Loading your music libraries...';
 
   const results = await Promise.all([
-    loadLibrary(
-      BACHATA_API,
-      'BACHATA',
-      'Bachata',
-      ['mp3']
-    ),
+    loadLibrary(BACHATA_API, 'BACHATA', 'Bachata', ['mp3']),
     loadLibrary(
       BAD_BUNNY_API,
       'BAD_BUNNY_DTMF',
@@ -423,7 +540,6 @@ async function loadMusicLibraries() {
   ];
 
   current = 0;
-
   renderTracks();
 
   const total = tracks.length;
@@ -485,7 +601,7 @@ playButton.addEventListener('click', () => {
   }
 });
 
-// START VINYL ONLY WHEN AUDIO IS ACTUALLY PLAYING
+// START VINYL WHEN AUDIO IS PLAYING
 audio.addEventListener('playing', () => {
   playButton.textContent = 'Ⅱ';
   message.textContent = 'Now playing';
@@ -494,7 +610,7 @@ audio.addEventListener('playing', () => {
   updateMediaSession();
 });
 
-// PAUSE VINYL WHEN AUDIO IS PAUSED
+// PAUSE VINYL
 audio.addEventListener('pause', () => {
   playButton.textContent = '▶';
   setVinylPlaying(false);
@@ -504,14 +620,9 @@ audio.addEventListener('pause', () => {
   }
 });
 
-// STOP VINYL WHILE AUDIO IS BUFFERING
-audio.addEventListener('waiting', () => {
-  setVinylPlaying(false);
-});
-
-audio.addEventListener('stalled', () => {
-  setVinylPlaying(false);
-});
+// BUFFERING
+audio.addEventListener('waiting', () => setVinylPlaying(false));
+audio.addEventListener('stalled', () => setVinylPlaying(false));
 
 // TRACK ENDED
 audio.addEventListener('ended', () => {
@@ -547,7 +658,6 @@ function nextTrack() {
 // PREVIOUS TRACK
 function previousTrack() {
   if (!tracks.length) return;
-
   loadTrack(current - 1);
 }
 
@@ -558,9 +668,7 @@ if ('mediaSession' in navigator) {
   function setMediaAction(action, handler) {
     try {
       session.setActionHandler(action, handler);
-    } catch (error) {
-      // This action may not be supported by this browser or device.
-    }
+    } catch (error) {}
   }
 
   setMediaAction('play', () => {
@@ -571,10 +679,7 @@ if ('mediaSession' in navigator) {
     }
   });
 
-  setMediaAction('pause', () => {
-    audio.pause();
-  });
-
+  setMediaAction('pause', () => audio.pause());
   setMediaAction('nexttrack', nextTrack);
   setMediaAction('previoustrack', previousTrack);
 }
@@ -585,12 +690,9 @@ prevButton.addEventListener('click', previousTrack);
 
 shuffleButton.addEventListener('click', event => {
   shuffle = !shuffle;
-
   event.currentTarget.classList.toggle('active', shuffle);
 
-  message.textContent = shuffle
-    ? 'Shuffle on'
-    : 'Shuffle off';
+  message.textContent = shuffle ? 'Shuffle on' : 'Shuffle off';
 });
 
 // INITIAL DISPLAY
