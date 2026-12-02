@@ -518,18 +518,18 @@ async function loadMusicLibraries() {
   message.textContent = 'Loading your music libraries...';
 
   const results = await Promise.all([
-    loadLibrary(BACHATA_API, 'BACHATA', 'Bachata', ['mp3']),
+    loadLibrary(BACHATA_API, 'BACHATA', 'Bachata', ['mp3', 'm4a', 'wav', 'flac']),
     loadLibrary(
       BAD_BUNNY_API,
       'BAD_BUNNY_DTMF',
       'Bad Bunny',
-      ['mp3', 'm4a']
+      ['mp3', 'm4a', 'wav', 'flac']
     ),
     loadLibrary(
       DJ_SPIKE_API,
       'DJ_SPIKE_MIXES',
       'DJ SPIKE MIXES',
-      ['mp3', 'm4a']
+      ['mp3', 'm4a', 'wav', 'flac']
     )
   ]);
 
