@@ -26,6 +26,9 @@ const BACHATA_API =
 const BAD_BUNNY_API =
   'https://djspikeent-media-api.djdanyspike.workers.dev/list/bad-bunny-dtmf';
 
+const DJ_SPIKE_API =
+  'https://djspikeent-media-api.djdanyspike.workers.dev/list/dj-spike-mixes';
+
 const artworkURL =
   'https://djspikeent-media-api.djdanyspike.workers.dev/media/artwork/Photo.pdf';
 
@@ -50,6 +53,14 @@ listStyle.textContent = `
     font-size: 19px;
     font-weight: 800;
     letter-spacing: 1px;
+  }
+
+  .music-category-subtitle {
+    color: #e33b45;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin: 0 0 10px;
   }
 
   .music-category-count {
@@ -156,14 +167,20 @@ function updateMediaSession() {
   if (!track) return;
 
   if ('MediaMetadata' in window) {
+    let album = 'DJ SPIKE ENT MIXES';
+
+    if (track.category === 'BACHATA') {
+      album = 'BACHATA COLLECTION';
+    } else if (track.category === 'BAD_BUNNY_DTMF') {
+      album = 'BAD BUNNY - DEBÍ TIRAR MÁS FOTOS';
+    } else if (track.category === 'DJ_SPIKE_MIXES') {
+      album = 'DJ SPIKE MIXES - PRACTICE SESSIONS';
+    }
+
     navigator.mediaSession.metadata = new MediaMetadata({
       title: track.title,
       artist: 'DJ SPIKE ENT',
-      album: track.category === 'BACHATA'
-        ? 'BACHATA COLLECTION'
-        : track.category === 'BAD_BUNNY_DTMF'
-          ? 'BAD BUNNY - DEBÍ TIRAR MÁS FOTOS'
-          : 'DJ SPIKE ENT MIXES'
+      album
     });
   }
 
@@ -190,6 +207,7 @@ function updatePositionState() {
 function categoryLabel(category) {
   if (category === 'BACHATA') return 'BACHATA';
   if (category === 'BAD_BUNNY_DTMF') return 'Bad Bunny - Debí Tirar Más Fotos';
+  if (category === 'DJ_SPIKE_MIXES') return 'DJ SPIKE MIXES';
   return 'DJ SPIKE ENT';
 }
 
@@ -209,6 +227,11 @@ function renderTracks() {
     {
       name: 'Bad Bunny - Debí Tirar Más Fotos',
       key: 'BAD_BUNNY_DTMF'
+    },
+    {
+      name: 'DJ SPIKE MIXES',
+      subtitle: 'PRACTICE SESSIONS',
+      key: 'DJ_SPIKE_MIXES'
     }
   ];
 
@@ -223,6 +246,13 @@ function renderTracks() {
     heading.className = 'music-category-title';
     heading.textContent = category.name;
     musicGrid.appendChild(heading);
+
+    if (category.subtitle) {
+      const subtitle = document.createElement('div');
+      subtitle.className = 'music-category-subtitle';
+      subtitle.textContent = category.subtitle;
+      musicGrid.appendChild(subtitle);
+    }
 
     if (category.key === 'FEATURED') {
       categoryTracks.forEach(track => {
@@ -254,7 +284,10 @@ function renderTracks() {
 
     const count = document.createElement('div');
     count.className = 'music-category-count';
-    count.textContent = categoryTracks.length + ' SONGS';
+    count.textContent = category.key === 'DJ_SPIKE_MIXES'
+      ? categoryTracks.length + ' MIXES'
+      : categoryTracks.length + ' SONGS';
+
     musicGrid.appendChild(count);
 
     categoryTracks.forEach((track, position) => {
@@ -276,7 +309,9 @@ function renderTracks() {
 
       const artist = document.createElement('div');
       artist.className = 'music-track-artist';
-      artist.textContent = 'DJ SPIKE ENT';
+      artist.textContent = category.key === 'DJ_SPIKE_MIXES'
+        ? 'PRACTICE SESSIONS'
+        : 'DJ SPIKE ENT';
 
       info.append(title, artist);
 
@@ -356,7 +391,7 @@ async function loadLibrary(api, category, label, extensions) {
   }
 }
 
-// LOAD BOTH MUSIC LIBRARIES
+// LOAD ALL MUSIC LIBRARIES
 async function loadMusicLibraries() {
   message.textContent = 'Loading your music libraries...';
 
@@ -372,12 +407,19 @@ async function loadMusicLibraries() {
       'BAD_BUNNY_DTMF',
       'Bad Bunny',
       ['mp3', 'm4a']
+    ),
+    loadLibrary(
+      DJ_SPIKE_API,
+      'DJ_SPIKE_MIXES',
+      'DJ SPIKE MIXES',
+      ['mp3', 'm4a']
     )
   ]);
 
   message.textContent =
-    'Music ready — ' + results[0] + ' Bachata and ' +
-    results[1] + ' Bad Bunny tracks loaded';
+    'Music ready — ' + results[0] + ' Bachata, ' +
+    results[1] + ' Bad Bunny and ' +
+    results[2] + ' DJ SPIKE mixes loaded';
 }
 
 // LOAD AND PLAY A TRACK
