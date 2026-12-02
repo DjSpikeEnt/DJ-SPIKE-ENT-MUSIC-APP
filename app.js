@@ -46,6 +46,42 @@ function getFavorites() {
   }
 }
 
+// IPHONE LOCK SCREEN INFORMATION
+function updateMediaSession() {
+  if (!('mediaSession' in navigator)) return;
+
+  const track = tracks[current];
+  if (!track) return;
+
+  if ('MediaMetadata' in window) {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: track.title,
+      artist: 'DJ SPIKE ENT',
+      album: track.category === 'BACHATA'
+        ? 'BACHATA COLLECTION'
+        : 'DJ SPIKE ENT MIXES'
+    });
+  }
+
+  navigator.mediaSession.playbackState =
+    audio.paused ? 'paused' : 'playing';
+}
+
+// UPDATE LOCK SCREEN TRACK PROGRESS
+function updatePositionState() {
+  if (!('mediaSession' in navigator)) return;
+  if (typeof navigator.mediaSession.setPositionState !== 'function') return;
+  if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+
+  try {
+    navigator.mediaSession.setPositionState({
+      duration: audio.duration,
+      playbackRate: audio.playbackRate,
+      position: Math.min(audio.currentTime, audio.duration)
+    });
+  } catch (error) {}
+}
+
 // DISPLAY MUSIC LIBRARY
 function renderTracks() {
   musicGrid.innerHTML = '';
@@ -144,7 +180,7 @@ function renderTracks() {
   });
 }
 
-// LOAD BACHATA MUSIC FROM CLOUDFLARE R2
+// LOAD BACHATA MUSIC FROM CLOUDFLARE
 async function loadBachataLibrary() {
   message.textContent = 'Loading Bachata music...';
 
@@ -192,11 +228,13 @@ function loadTrack(index) {
 
   audio.src = tracks[current].url;
   trackTitle.textContent = tracks[current].title;
+
   status.textContent =
     tracks[current].category === 'BACHATA'
       ? 'DJ SPIKE ENT • BACHATA'
       : 'DJ SPIKE ENT mix';
 
+  updateMediaSession();
   message.textContent = 'Loading mix...';
 
   audio.play().catch(() => {
@@ -228,10 +266,18 @@ playButton.addEventListener('click', () => {
 audio.addEventListener('play', () => {
   playButton.textContent = 'Ⅱ';
   message.textContent = 'Now playing';
+
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.playbackState = 'playing';
+  }
 });
 
 audio.addEventListener('pause', () => {
   playButton.textContent = '▶';
+
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.playbackState = 'paused';
+  }
 });
 
 audio.addEventListener('ended', () => {
@@ -241,6 +287,9 @@ audio.addEventListener('ended', () => {
 audio.addEventListener('error', () => {
   message.textContent = 'Unable to load this mix';
 });
+
+audio.addEventListener('loadedmetadata', updatePositionState);
+audio.addEventListener('timeupdate', updatePositionState);
 
 // NEXT TRACK
 function nextTrack() {
@@ -261,6 +310,31 @@ function nextTrack() {
 function previousTrack() {
   if (!tracks.length) return;
   loadTrack(current - 1);
+}
+
+// IPHONE LOCK SCREEN BUTTON ACTIONS
+if ('mediaSession' in navigator) {
+  try {
+    navigator.mediaSession.setActionHandler('play', () => {
+      if (!audio.src) {
+        loadTrack(current);
+      } else {
+        audio.play().catch(() => {});
+      }
+    });
+
+    navigator.mediaSession.setActionHandler('pause', () => {
+      audio.pause();
+    });
+
+    navigator.mediaSession.setActionHandler('nexttrack', () => {
+      nextTrack();
+    });
+
+    navigator.mediaSession.setActionHandler('previoustrack', () => {
+      previousTrack();
+    });
+  } catch (error) {}
 }
 
 // PLAYER CONTROLS
