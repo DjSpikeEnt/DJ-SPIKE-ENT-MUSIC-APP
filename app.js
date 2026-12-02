@@ -19,6 +19,7 @@ const status = document.getElementById('trackStatus');
 const message = document.getElementById('playerMessage');
 const musicGrid = document.getElementById('musicGrid');
 const trackTitle = document.getElementById('trackTitle');
+const playerVinyl = document.getElementById('playerVinyl');
 
 const API_BASE = 'https://djspikeent-media-api.djdanyspike.workers.dev';
 
@@ -28,18 +29,14 @@ const DJ_SPIKE_API = API_BASE + '/list/dj-spike-mixes';
 
 const artworkURL = API_BASE + '/media/artwork/Photo.pdf';
 
-let tracks = [
-  {
-    title: 'Alma Rota - Dalvin La Melodia X El Blachy - DJ Yulios',
-    url: API_BASE + '/media/music/Alma%20Rota%20-%20Dalvin%20La%20Melodia%20X%20El%20Blachy%20-%20DJ%20Yulios%20-%20Bachata%20Guitar%20Aca%20Starter%20%26%20Outro%20-%20138BPM.mp3',
-    category: 'FEATURED'
-  }
-];
+// Start with an empty library.
+// Tracks are loaded from the three R2 music folders.
+let tracks = [];
 
 let current = 0;
 let shuffle = false;
 
-// APPLE MUSIC STYLE DESIGN
+// MUSIC LIBRARY DESIGN
 const listStyle = document.createElement('style');
 
 listStyle.textContent = `
@@ -126,8 +123,39 @@ listStyle.textContent = `
     color: #e33b45;
   }
 
-  .featured-mix-card {
-    margin: 12px 0 22px;
+  .artwork-card {
+    margin: 10px 0 24px;
+    padding: 16px;
+    border: 1px solid rgba(213,31,56,0.45);
+    border-radius: 12px;
+    background: linear-gradient(135deg, #19090d, #111111);
+  }
+
+  .artwork-card h3 {
+    margin: 0 0 6px;
+    color: #ffffff;
+    font-size: 16px;
+  }
+
+  .artwork-card p {
+    margin: 0 0 13px;
+    color: #b8adb0;
+    font-size: 12px;
+  }
+
+  .artwork-link {
+    display: inline-block;
+    padding: 10px 15px;
+    border-radius: 7px;
+    background: #d51f38;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .artwork-link:hover {
+    background: #f02b46;
   }
 `;
 
@@ -152,10 +180,14 @@ function toggleFavorite(track) {
     favorites.splice(index, 1);
   }
 
-  localStorage.setItem('djSpikeFavorites', JSON.stringify(favorites));
+  try {
+    localStorage.setItem('djSpikeFavorites', JSON.stringify(favorites));
+  } catch (error) {
+    console.error('Unable to save favorites:', error);
+  }
 }
 
-// IPHONE LOCK SCREEN
+// UPDATE LOCK SCREEN INFORMATION
 function updateMediaSession() {
   if (!('mediaSession' in navigator)) return;
 
@@ -201,19 +233,48 @@ function updatePositionState() {
 // CATEGORY LABEL
 function categoryLabel(category) {
   if (category === 'BACHATA') return 'BACHATA';
-  if (category === 'BAD_BUNNY_DTMF') return 'Bad Bunny - Debí Tirar Más Fotos';
+  if (category === 'BAD_BUNNY_DTMF') {
+    return 'Bad Bunny - Debí Tirar Más Fotos';
+  }
   if (category === 'DJ_SPIKE_MIXES') return 'DJ SPIKE MIXES';
   return 'DJ SPIKE ENT';
 }
 
-// DISPLAY LIBRARY
+// PDF ARTWORK CARD
+function renderArtworkCard() {
+  const card = document.createElement('article');
+  card.className = 'artwork-card';
+
+  const title = document.createElement('h3');
+  title.textContent = 'DJ SPIKE ENT Artwork';
+
+  const description = document.createElement('p');
+  description.textContent =
+    'Open the DJ SPIKE ENT PDF artwork.';
+
+  const link = document.createElement('a');
+  link.className = 'artwork-link';
+  link.href = artworkURL;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.textContent = 'Open PDF Artwork';
+
+  card.append(title, description, link);
+  musicGrid.appendChild(card);
+}
+
+// DISPLAY MUSIC LIBRARY
 function renderTracks() {
   musicGrid.innerHTML = '';
 
+  renderArtworkCard();
+
   const categories = [
-    { name: 'FEATURED MIXES', key: 'FEATURED' },
     { name: 'BACHATA', key: 'BACHATA' },
-    { name: 'Bad Bunny - Debí Tirar Más Fotos', key: 'BAD_BUNNY_DTMF' },
+    {
+      name: 'Bad Bunny - Debí Tirar Más Fotos',
+      key: 'BAD_BUNNY_DTMF'
+    },
     {
       name: 'DJ SPIKE MIXES',
       subtitle: 'PRACTICE SESSIONS',
@@ -240,34 +301,6 @@ function renderTracks() {
       musicGrid.appendChild(subtitle);
     }
 
-    if (category.key === 'FEATURED') {
-      categoryTracks.forEach(track => {
-        const index = tracks.indexOf(track);
-        const card = document.createElement('article');
-        card.className = 'featured-mix-card';
-
-        const cover = document.createElement('iframe');
-        cover.src = artworkURL;
-        cover.title = 'DJ SPIKE ENT artwork';
-        cover.className = 'mix-cover';
-        cover.loading = 'lazy';
-
-        const title = document.createElement('h3');
-        title.textContent = track.title;
-
-        const button = document.createElement('button');
-        button.className = 'play-button';
-        button.textContent = '▶ Play Mix';
-        button.type = 'button';
-        button.addEventListener('click', () => loadTrack(index));
-
-        card.append(cover, title, button);
-        musicGrid.appendChild(card);
-      });
-
-      return;
-    }
-
     const count = document.createElement('div');
     count.className = 'music-category-count';
     count.textContent = categoryTracks.length +
@@ -280,6 +313,10 @@ function renderTracks() {
 
       const row = document.createElement('div');
       row.className = 'music-track-row';
+
+      if (audio.src && audio.src === track.url && !audio.paused) {
+        row.classList.add('playing');
+      }
 
       const number = document.createElement('div');
       number.className = 'music-track-number';
@@ -348,17 +385,25 @@ async function loadLibrary(api, category, label, extensions) {
 
     const loadedTracks = data.tracks
       .filter(track => {
-        const extension = track.key
-          ? track.key.split('.').pop().toLowerCase()
-          : track.url.split('?')[0].split('.').pop().toLowerCase();
+        const trackUrl = track.url || '';
+        const trackKey = track.key || trackUrl;
+
+        if (!trackKey) return false;
+
+        const extension = trackKey
+          .split('?')[0]
+          .split('.')
+          .pop()
+          .toLowerCase();
 
         return extensions.includes(extension);
       })
       .map(track => ({
-        title: track.title,
+        title: track.title || 'Untitled Track',
         url: track.url,
         category
-      }));
+      }))
+      .filter(track => track.url);
 
     tracks = tracks.filter(track => track.category !== category);
     tracks.push(...loadedTracks);
@@ -373,23 +418,36 @@ async function loadLibrary(api, category, label, extensions) {
   }
 }
 
-// LOAD ALL THREE LIBRARIES
+// LOAD ALL THREE MUSIC LIBRARIES
 async function loadMusicLibraries() {
   message.textContent = 'Loading your music libraries...';
 
   const results = await Promise.all([
     loadLibrary(BACHATA_API, 'BACHATA', 'Bachata', ['mp3']),
-    loadLibrary(BAD_BUNNY_API, 'BAD_BUNNY_DTMF', 'Bad Bunny', ['mp3', 'm4a']),
-    loadLibrary(DJ_SPIKE_API, 'DJ_SPIKE_MIXES', 'DJ SPIKE MIXES', ['mp3', 'm4a'])
+    loadLibrary(
+      BAD_BUNNY_API,
+      'BAD_BUNNY_DTMF',
+      'Bad Bunny',
+      ['mp3', 'm4a']
+    ),
+    loadLibrary(
+      DJ_SPIKE_API,
+      'DJ_SPIKE_MIXES',
+      'DJ SPIKE MIXES',
+      ['mp3', 'm4a']
+    )
   ]);
 
-  message.textContent =
-    'Music ready — ' + results[0] + ' Bachata, ' +
-    results[1] + ' Bad Bunny and ' +
-    results[2] + ' DJ SPIKE mixes loaded';
+  const total = results.reduce((sum, count) => sum + count, 0);
+
+  message.textContent = total
+    ? 'Music ready — ' + results[0] + ' Bachata, ' +
+      results[1] + ' Bad Bunny and ' +
+      results[2] + ' DJ SPIKE mixes loaded'
+    : 'No music was loaded. Please refresh and try again.';
 }
 
-// LOAD AND PLAY
+// LOAD AND PLAY A TRACK
 function loadTrack(index) {
   if (!tracks.length) {
     message.textContent = 'Your mixes are coming soon';
@@ -400,6 +458,8 @@ function loadTrack(index) {
   current = (index + tracks.length) % tracks.length;
 
   audio.src = tracks[current].url;
+  audio.load();
+
   trackTitle.textContent = tracks[current].title;
   status.textContent = categoryLabel(tracks[current].category);
 
@@ -413,7 +473,7 @@ function loadTrack(index) {
   });
 }
 
-// PLAY / PAUSE
+// PLAY / PAUSE BUTTON
 playButton.addEventListener('click', () => {
   if (!tracks.length) {
     message.textContent = 'Your mixes are coming soon';
@@ -433,27 +493,43 @@ playButton.addEventListener('click', () => {
   }
 });
 
-// PLAYER STATUS
+// VINYL ROTATION AND PLAYER STATUS
 audio.addEventListener('play', () => {
   playButton.textContent = 'Ⅱ';
   message.textContent = 'Now playing';
 
-  if ('mediaSession' in navigator) {
-    navigator.mediaSession.playbackState = 'playing';
+  if (playerVinyl) {
+    playerVinyl.classList.add('is-playing');
   }
+
+  updateMediaSession();
 });
 
 audio.addEventListener('pause', () => {
   playButton.textContent = '▶';
+
+  if (playerVinyl) {
+    playerVinyl.classList.remove('is-playing');
+  }
 
   if ('mediaSession' in navigator) {
     navigator.mediaSession.playbackState = 'paused';
   }
 });
 
-audio.addEventListener('ended', nextTrack);
+audio.addEventListener('ended', () => {
+  if (playerVinyl) {
+    playerVinyl.classList.remove('is-playing');
+  }
+
+  nextTrack();
+});
 
 audio.addEventListener('error', () => {
+  if (playerVinyl) {
+    playerVinyl.classList.remove('is-playing');
+  }
+
   message.textContent = 'Unable to load this mix';
 });
 
@@ -481,24 +557,32 @@ function previousTrack() {
   loadTrack(current - 1);
 }
 
-// IPHONE LOCK SCREEN BUTTONS
+// MEDIA SESSION / LOCK SCREEN CONTROLS
 if ('mediaSession' in navigator) {
-  try {
-    navigator.mediaSession.setActionHandler('play', () => {
-      if (!audio.src) {
-        loadTrack(current);
-      } else {
-        audio.play().catch(() => {});
-      }
-    });
+  const session = navigator.mediaSession;
 
-    navigator.mediaSession.setActionHandler('pause', () => {
-      audio.pause();
-    });
+  function setMediaAction(action, handler) {
+    try {
+      session.setActionHandler(action, handler);
+    } catch (error) {
+      // This action may not be supported by this browser or device.
+    }
+  }
 
-    navigator.mediaSession.setActionHandler('nexttrack', nextTrack);
-    navigator.mediaSession.setActionHandler('previoustrack', previousTrack);
-  } catch (error) {}
+  setMediaAction('play', () => {
+    if (!audio.src) {
+      loadTrack(current);
+    } else {
+      audio.play().catch(() => {});
+    }
+  });
+
+  setMediaAction('pause', () => {
+    audio.pause();
+  });
+
+  setMediaAction('nexttrack', nextTrack);
+  setMediaAction('previoustrack', previousTrack);
 }
 
 // PLAYER CONTROLS
@@ -512,8 +596,8 @@ document.getElementById('shuffleButton').addEventListener('click', event => {
 });
 
 // INITIAL DISPLAY
-trackTitle.textContent = tracks[0].title;
-status.textContent = 'DJ SPIKE ENT mix';
+trackTitle.textContent = 'DJ SPIKE ENT';
+status.textContent = 'Your music player';
 
 renderTracks();
 loadMusicLibraries();
