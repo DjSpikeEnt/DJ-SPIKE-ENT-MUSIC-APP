@@ -157,7 +157,7 @@ function updateMediaSession() {
   const track = tracks[current];
   if (!track) return;
   if ('MediaMetadata' in window) {
-    const logoArtwork = new URL('./81E9B14D-9AA7-474D-9166-89B443FF33CB.png', document.baseURI).href;
+    const logoArtwork = new URL('./dj-spike-lockscreen-artwork.png', document.baseURI).href;
     navigator.mediaSession.metadata = new MediaMetadata({
       title: track.title,
       artist: 'DJ SPIKE ENT',
