@@ -201,3 +201,20 @@ footer { padding:28px 18px 105px;border-top:1px solid rgba(213,31,56,.35);backgr
   .player-controls button.play-button,
   .player-controls .play-button { width:38px;height:38px;font-size:14px; }
 }
+
+/* iPhone/Safari-safe DJ SPIKE vinyl animation. Keep this at the end of the stylesheet. */
+@-webkit-keyframes djspike-vinyl-spin {
+  from { -webkit-transform: rotate(0deg); transform: rotate(0deg); }
+  to { -webkit-transform: rotate(360deg); transform: rotate(360deg); }
+}
+@keyframes djspike-vinyl-spin {
+  from { -webkit-transform: rotate(0deg); transform: rotate(0deg); }
+  to { -webkit-transform: rotate(360deg); transform: rotate(360deg); }
+}
+.player-vinyl.is-playing {
+  -webkit-animation: djspike-vinyl-spin 3s linear infinite !important;
+  animation: djspike-vinyl-spin 3s linear infinite !important;
+  -webkit-animation-play-state: running !important;
+  animation-play-state: running !important;
+  will-change: transform;
+}
