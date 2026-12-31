@@ -134,6 +134,8 @@ footer { padding:28px 18px 105px;border-top:1px solid rgba(213,31,56,.35);backgr
 }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation:none!important;scroll-behavior:auto!important; }
+  /* Keep the DJ SPIKE vinyl animation available while audio is playing. */
+  .player-vinyl.is-playing { animation:vinyl-spin 5s linear infinite!important; }
 }
 
 
