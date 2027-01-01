@@ -37,6 +37,7 @@ const MUSIC_LIBRARIES = [
   { name: 'SALSA', key: 'SALSA', api: '/list/salsa', icon: '♬', emptyText: 'Upload songs to music/Salsa/' },
   { name: 'RETRO', key: 'RETRO', api: '/list/retro', icon: '◷', emptyText: 'Upload songs to music/Retro/' },
   { name: 'MERENGUE', key: 'MERENGUE', api: '/list/merengue', icon: '♫', emptyText: 'Upload songs to music/Merengue/' },
+  { name: 'DEMBOW', key: 'DEMBOW', api: '/list/dembow', icon: '♫', emptyText: 'Upload songs to music/dembow/' },
   { name: 'VALLENATO', key: 'VALLENATO', api: '/list/vallenato', icon: '♬', emptyText: 'Upload songs to music/Vallenato/' },
   { name: 'DE TODO UN POCO', key: 'DE_TODO_UN_POCO', api: '/list/de-todo-un-poco', icon: '✦', emptyText: 'Upload songs to music/De Todo Un Poco/' },
   { name: 'REGIONAL MEXICANO', key: 'REGIONAL_MEXICANO', api: '/list/regional-mexicano', icon: '♪', emptyText: 'Upload songs to music/Regional Mexicano/' },
